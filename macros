@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FITFUSION - Calcolatore Fitness Completo</title>
+    <!-- Script CDN di Tailwind CSS per stili e layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Fallback per il font e stili personalizzati */
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+        /* Stili per gli slider personalizzati */
+        .slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #4a5568; /* gray-600 */
+            border-radius: 3px;
+            outline: none;
+            transition: opacity .2s;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: #f59e0b; /* amber-500 */
+            cursor: pointer;
+            border-radius: 50%;
+            border: 3px solid #1a202c; /* gray-900 */
+        }
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            background: #f59e0b; /* amber-500 */
+            cursor: pointer;
+            border-radius: 50%;
+            border: 3px solid #1a202c; /* gray-900 */
+        }
+        /* Stili per le card dei risultati */
+        .result-card {
+            background-color: #2d3748; /* gray-800 */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            border: 1px solid #4a5568; /* gray-600 */
+        }
+        .result-card h4 {
+            color: #f59e0b; /* amber-500 */
+            font-weight: 700;
+        }
+        .result-card .calories {
+            font-size: 1.5rem;
+            line-height: 2rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .result-card .macros {
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+            color: #a0aec0; /* gray-400 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-300" style="background-color: #1a202c;">
+
+    <div class="container mx-auto p-6 md:p-12 max-w-7xl">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-black text-white uppercase tracking-wider">FITFUSION</h1>
+            <p class="text-amber-400 font-semibold mt-1">Il Tuo Calcolatore Fitness Completo</p>
+        </header>
+
+        <div class="grid lg:grid-cols-5 gap-8">
+            <!-- Colonna Form (più stretta) -->
+            <div class="lg:col-span-2 bg-gray-800 p-8 rounded-lg shadow-2xl self-start">
+                <h2 class="text-2xl font-bold text-white mb-6">Inserisci i tuoi dati</h2>
+                <form id="ultimate-macros-form" class="space-y-6">
+                    <!-- Sesso -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <label class="p-3 bg-gray-700 rounded-md text-center cursor-pointer has-[:checked]:bg-amber-500 has-[:checked]:text-gray-900 has-[:checked]:font-bold transition">
+                            <input type="radio" name="gender" value="male" class="sr-only" checked> Uomo
+                        </label>
+                         <label class="p-3 bg-gray-700 rounded-md text-center cursor-pointer has-[:checked]:bg-amber-500 has-[:checked]:text-gray-900 has-[:checked]:font-bold transition">
+                            <input type="radio" name="gender" value="female" class="sr-only"> Donna
+                        </label>
+                    </div>
+
+                    <!-- Dati Corporei -->
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label for="age" class="text-sm font-medium text-gray-400">Età</label>
+                            <input type="number" id="age" class="mt-1 w-full p-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:ring-amber-500 focus:border-amber-500" placeholder="25" required>
+                        </div>
+                        <div>
+                            <label for="height" class="text-sm font-medium text-gray-400">Altezza (cm)</label>
+                            <input type="number" id="height" class="mt-1 w-full p-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:ring-amber-500 focus:border-amber-500" placeholder="180" required>
+                        </div>
+                        <div>
+                            <label for="weight" class="text-sm font-medium text-gray-400">Peso (kg)</label>
+                            <input type="number" id="weight" class="mt-1 w-full p-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:ring-amber-500 focus:border-amber-500" placeholder="75" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Attività -->
+                     <div>
+                        <label for="activity" class="text-sm font-medium text-gray-400">Livello di attività</label>
+                        <select id="activity" class="mt-1 w-full p-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:ring-amber-500 focus:border-amber-500">
+                             <option value="1.2">Sedentario (lavoro d'ufficio)</option>
+                             <option value="1.375">Leggero (1-3 ore/sett. allenamento)</option>
+                             <option value="1.55" selected>Moderato (4-6 ore/sett. allenamento)</option>
+                             <option value="1.725">Alto (7-9 ore/sett. allenamento)</option>
+                             <option value="1.9">Molto alto (10+ ore/sett. allenamento)</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Grasso Corporeo -->
+                    <div>
+                        <div class="flex items-center mb-2">
+                            <input type="checkbox" id="use-bodyfat-toggle" class="h-4 w-4 rounded border-gray-500 text-amber-500 focus:ring-amber-500 cursor-pointer">
+                            <label for="use-bodyfat-toggle" class="ml-2 text-sm font-medium text-gray-400 cursor-pointer">Usa % grasso corporeo (più preciso)</label>
+                        </div>
+                        <div id="bodyfat-slider-container" class="hidden transition-all">
+                            <div class="flex justify-between items-center">
+                                <label for="bodyfat" class="text-sm font-medium text-gray-400">% Grasso Corporeo (stima)</label>
+                                <span id="bodyfat-value" class="font-bold text-amber-400 text-lg">15%</span>
+                            </div>
+                            <input type="range" id="bodyfat" min="4" max="50" value="15" step="1" class="w-full mt-2 slider">
+                        </div>
+                    </div>
+
+                    <!-- Preferenze Macro -->
+                     <div>
+                        <div class="flex justify-between items-center">
+                            <label for="protein-preference" class="text-sm font-medium text-gray-400">Preferenze Macro</label>
+                            <span id="protein-preference-value" class="font-bold text-amber-400 text-lg">Normale</span>
+                        </div>
+                        <input type="range" id="protein-preference" min="0" max="4" value="2" step="1" class="w-full mt-2 slider">
+                         <div class="flex justify-between text-xs text-gray-500 mt-1">
+                             <span>Più Grassi</span><span>Normale</span><span>Più Proteine</span>
+                         </div>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-amber-500 text-gray-900 font-bold text-lg py-3 rounded-lg hover:bg-amber-400 transition-all shadow-lg shadow-amber-500/20">
+                        Calcola
+                    </button>
+                </form>
+            </div>
+
+            <!-- Colonna Risultati (più larga) -->
+            <div id="result-container" class="lg:col-span-3">
+                <div id="initial-message" class="h-full flex flex-col justify-center items-center text-center text-gray-600">
+                    <svg class="w-16 h-16 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                    <h3 class="text-2xl font-semibold">I tuoi risultati appariranno qui</h3>
+                    <p>Compila il modulo a sinistra per iniziare.</p>
+                 </div>
+
+                <div id="results-content" class="hidden space-y-8">
+                    <!-- Risultati Base -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-gray-800 p-6 rounded-lg text-center">
+                            <h3 class="text-lg font-bold text-amber-400">Metabolismo Basale (BMR)</h3>
+                            <p class="text-4xl font-black text-white" id="bmr-result">-</p>
+                            <p class="text-xs text-gray-500">Calorie bruciate a riposo</p>
+                        </div>
+                        <div class="bg-gray-800 p-6 rounded-lg text-center">
+                            <h3 class="text-lg font-bold text-amber-400">Mantenimento Calorico (TDEE)</h3>
+                            <p class="text-4xl font-black text-white" id="tdee-result">-</p>
+                            <p class="text-xs text-gray-500">Calorie per mantenere il peso attuale</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Obiettivo: Perdere Grasso -->
+                    <div>
+                        <h3 class="text-2xl font-bold text-white mb-4">Obiettivo: Perdere Grasso (Definizione)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="result-card" id="lose-light"><h4>Deficit Leggero (~15%)</h4><p class="calories">-</p><p class="macros">P: -g, C: -g, F: -g</p></div>
+                            <div class="result-card" id="lose-moderate"><h4>Deficit Moderato (~20%)</h4><p class="calories">-</p><p class="macros">P: -g, C: -g, F: -g</p></div>
+                            <div class="result-card" id="lose-aggressive"><h4>Deficit Aggressivo (~25%)</h4><p class="calories">-</p><p class="macros">P: -g, C: -g, F: -g</p></div>
+                        </div>
+                    </div>
+
+                    <!-- Obiettivo: Guadagnare Massa Muscolare -->
+                    <div>
+                        <h3 class="text-2xl font-bold text-white mb-4">Obiettivo: Aumentare Massa (Bulk)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                             <div class="result-card" id="gain-cautious"><h4>Surplus Cauto (+10%)</h4><p class="calories">-</p><p class="macros">P: -g, C: -g, F: -g</p></div>
+                             <div class="result-card" id="gain-moderate"><h4>Surplus Moderato (+15%)</h4><p class="calories">-</p><p class="macros">P: -g, C: -g, F: -g</p></div>
+                             <div class="result-card" id="gain-aggressive"><h4>Surplus Aggressivo (+20%)</h4><p class="calories">-</p><p class="macros">P: -g, C: -g, F: -g</p></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('ultimate-macros-form');
+        const bodyfatSlider = document.getElementById('bodyfat');
+        const bodyfatValue = document.getElementById('bodyfat-value');
+        const proteinPrefSlider = document.getElementById('protein-preference');
+        const proteinPrefValue = document.getElementById('protein-preference-value');
+
+        const initialMessage = document.getElementById('initial-message');
+        const resultsContent = document.getElementById('results-content');
+        
+        const useBodyfatToggle = document.getElementById('use-bodyfat-toggle');
+        const bodyfatSliderContainer = document.getElementById('bodyfat-slider-container');
+
+        // Event listener for the toggle switch
+        useBodyfatToggle.addEventListener('change', () => {
+            bodyfatSliderContainer.classList.toggle('hidden', !useBodyfatToggle.checked);
+        });
+
+        // Update slider labels on input
+        bodyfatSlider.addEventListener('input', () => {
+            bodyfatValue.textContent = `${bodyfatSlider.value}%`;
+        });
+
+        const proteinPrefLabels = ['Più Grassi', 'Pochi Grassi', 'Normale', 'Tante Proteine', 'Più Proteine'];
+        proteinPrefSlider.addEventListener('input', () => {
+            proteinPrefValue.textContent = proteinPrefLabels[proteinPrefSlider.value];
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // --- DATA COLLECTION ---
+            const gender = form.querySelector('input[name="gender"]:checked').value;
+            const age = parseFloat(document.getElementById('age').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const activityFactor = parseFloat(document.getElementById('activity').value);
+            const proteinPref = parseInt(proteinPrefSlider.value);
+
+            if (isNaN(age) || isNaN(height) || isNaN(weight)) {
+                // Using console.error instead of alert()
+                console.error("Please enter valid values for age, height, and weight.");
+                return;
+            }
+
+            // --- BASE CALCULATIONS ---
+            let bmr;
+            let leanBodyMassDependentProteinGrams;
+
+            if (useBodyfatToggle.checked) {
+                const bodyfat = parseFloat(bodyfatSlider.value);
+                const leanBodyMass = weight * (1 - (bodyfat / 100));
+                // Katch-McArdle Formula
+                bmr = 370 + (21.6 * leanBodyMass);
+
+                const proteinGramsPerKgLBM = [1.8, 2.0, 2.2, 2.5, 2.8][proteinPref];
+                leanBodyMassDependentProteinGrams = leanBodyMass * proteinGramsPerKgLBM;
+            } else {
+                // Mifflin-St Jeor Formula
+                bmr = (10 * weight) + (6.25 * height) - (5 * age);
+                bmr += (gender === 'male' ? 5 : -161);
+                
+                const proteinGramsPerKgTotal = [1.4, 1.6, 1.8, 2.0, 2.2][proteinPref];
+                leanBodyMassDependentProteinGrams = weight * proteinGramsPerKgTotal;
+            }
+            
+            const tdee = bmr * activityFactor;
+
+            document.getElementById('bmr-result').textContent = `${Math.round(bmr)} kcal`;
+            document.getElementById('tdee-result').textContent = `${Math.round(tdee)} kcal`;
+
+            // --- HELPER FUNCTION TO CALCULATE AND DISPLAY MACROS ---
+            const calculateAndDisplayMacros = (targetCalories, elementId) => {
+                const fatPercentageOfCalories = [0.35, 0.30, 0.25, 0.22, 0.20][proteinPref];
+                
+                const proteinGrams = leanBodyMassDependentProteinGrams;
+                const proteinCalories = proteinGrams * 4;
+
+                const fatCalories = targetCalories * fatPercentageOfCalories;
+                const fatGrams = fatCalories / 9;
+
+                const carbsCalories = targetCalories - proteinCalories - fatCalories;
+                // Ensure carbs are not negative
+                const carbsGrams = Math.max(0, carbsCalories / 4);
+                
+                const element = document.getElementById(elementId);
+                element.querySelector('.calories').textContent = `${Math.round(targetCalories)} kcal`;
+                element.querySelector('.macros').textContent = `P: ${Math.round(proteinGrams)}g, C: ${Math.round(carbsGrams)}g, F: ${Math.round(fatGrams)}g`;
+            };
+
+            // --- CALCULATE FOR EACH GOAL ---
+            // Fat Loss
+            calculateAndDisplayMacros(tdee * 0.85, 'lose-light');
+            calculateAndDisplayMacros(tdee * 0.80, 'lose-moderate');
+            calculateAndDisplayMacros(tdee * 0.75, 'lose-aggressive');
+
+            // Muscle Gain
+            calculateAndDisplayMacros(tdee * 1.10, 'gain-cautious');
+            calculateAndDisplayMacros(tdee * 1.15, 'gain-moderate');
+            calculateAndDisplayMacros(tdee * 1.20, 'gain-aggressive');
+
+            // --- DISPLAY RESULTS ---
+            initialMessage.classList.add('hidden');
+            resultsContent.classList.remove('hidden');
+        });
+    });
+    </script>
+</body>
+</html>
+
